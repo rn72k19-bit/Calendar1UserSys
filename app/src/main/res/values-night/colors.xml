@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Adaptive launcher icon colors (Dark mode - Material You tonal default) -->
+    <color name="icon_bg">@android:color/system_neutral1_900</color>
+    <color name="icon_fg">@android:color/system_accent1_200</color>
+    <color name="icon_mono">#FFFFFFFF</color>
+</resources>

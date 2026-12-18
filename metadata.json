@@ -1,0 +1,6 @@
+{
+  "name": "Calendar",
+  "description": "Lightweight offline Android calendar with Material You frosted glass, pinch-to-zoom Month/Year/Decade views, dynamic daily launcher icons, and 2026-2027 holiday markers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

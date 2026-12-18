@@ -1,0 +1,190 @@
+export struct DayCell {
+    day: int,
+    year: int,
+    month: int,
+    in_month: bool,
+    is_today: bool,
+    is_weekend: bool,
+    has_national: bool,
+    has_religious: bool,
+    has_regional: bool,
+}
+
+export struct HolidayChip {
+    name: string,
+    category: string,
+    kind: int,
+}
+
+export component CalendarWindow inherits Window {
+    title: "Calendar";
+    background: #F6F9FB;
+
+    in-out property <color> primary_color: #1F5D78;
+    in-out property <color> secondary_color: #4D616C;
+    in-out property <color> tertiary_color: #5D5B7D;
+    in-out property <color> weekend_red: #D91F26;
+    in-out property <color> surface_color: #F6F9FBD8;
+    in-out property <color> on_surface: #171C1F;
+    in-out property <color> outline_variant: #C0C8CD;
+
+    in-out property <int> current_year: 2026;
+    in-out property <int> current_month: 12;
+    in-out property <string> header_title: "December 2026";
+    in-out property <int> zoom_level: 0; // 0=Month, 1=Year, 2=Decade
+    in-out property <[DayCell]> days;
+    in-out property <bool> sheet_open: false;
+    in-out property <string> selected_title: "";
+    in-out property <[HolidayChip]> selected_holidays;
+
+    callback shift_month(int);
+    callback select_day(int, int, int);
+
+    VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+
+        // Top Bar
+        HorizontalLayout {
+            alignment: space-between;
+            Text {
+                text: root.header_title;
+                font-size: 22px;
+                font-weight: 600;
+                color: root.on_surface;
+                vertical-alignment: center;
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                TouchArea {
+                    width: 48px;
+                    height: 48px;
+                    clicked => { root.shift_month(-1); }
+                    Text { text: "‹"; font-size: 24px; color: root.on_surface; }
+                }
+                TouchArea {
+                    width: 48px;
+                    height: 48px;
+                    clicked => { root.shift_month(1); }
+                    Text { text: "›"; font-size: 24px; color: root.on_surface; }
+                }
+            }
+        }
+
+        // Sunday-first Weekday Headers (S & S bright red)
+        HorizontalLayout {
+            for label[idx] in ["S", "M", "T", "W", "T", "F", "S"]: Text {
+                horizontal-stretch: 1;
+                horizontal-alignment: center;
+                text: label;
+                font-size: 13px;
+                font-weight: 700;
+                color: (idx == 0 || idx == 6) ? root.weekend_red : root.on_surface;
+            }
+        }
+
+        // Month Grid (6 x 7)
+        VerticalLayout {
+            spacing: 6px;
+            for row in [0, 1, 2, 3, 4, 5]: HorizontalLayout {
+                for col in [0, 1, 2, 3, 4, 5, 6]: Rectangle {
+                    horizontal-stretch: 1;
+                    height: 54px;
+                    property <DayCell> cell: root.days[row * 7 + col];
+
+                    TouchArea {
+                        clicked => {
+                            root.select_day(cell.year, cell.month, cell.day);
+                        }
+                    }
+
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 3px;
+
+                        Rectangle {
+                            width: 38px;
+                            height: 38px;
+                            border-radius: 19px;
+                            background: cell.is_today ? root.primary_color : transparent;
+
+                            Text {
+                                text: "\{cell.day}";
+                                font-size: 16px;
+                                font-weight: cell.is_today ? 700 : 500;
+                                color: cell.is_today ? #FFFFFF :
+                                    (!cell.in_month ? #80889060 :
+                                    (cell.is_weekend ? root.weekend_red : root.on_surface));
+                            }
+                        }
+
+                        HorizontalLayout {
+                            alignment: center;
+                            spacing: 3px;
+                            if cell.in_month && cell.has_national: Rectangle {
+                                width: 5px; height: 5px; border-radius: 2.5px;
+                                background: root.primary_color;
+                            }
+                            if cell.in_month && cell.has_religious: Rectangle {
+                                width: 5px; height: 5px; border-radius: 2.5px;
+                                border-width: 1.5px; border-color: root.tertiary_color;
+                            }
+                            if cell.in_month && cell.has_regional: Rectangle {
+                                width: 8px; height: 3px; border-radius: 1.5px;
+                                background: root.secondary_color;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Minimal Frosted Holiday Floating Sheet
+    if root.sheet_open: Rectangle {
+        x: 16px;
+        y: root.height - 210px;
+        width: root.width - 32px;
+        height: 186px;
+        border-radius: 24px;
+        background: root.surface_color;
+        border-width: 1px;
+        border-color: root.outline_variant;
+
+        VerticalLayout {
+            padding: 18px;
+            spacing: 10px;
+
+            HorizontalLayout {
+                alignment: space-between;
+                Text {
+                    text: root.selected_title;
+                    font-size: 18px;
+                    font-weight: 600;
+                    color: root.on_surface;
+                }
+                TouchArea {
+                    width: 48px;
+                    height: 36px;
+                    clicked => { root.sheet_open = false; }
+                    Text { text: "Close"; font-size: 14px; color: root.primary_color; }
+                }
+            }
+
+            for item in root.selected_holidays: HorizontalLayout {
+                alignment: space-between;
+                Text {
+                    text: item.name;
+                    font-size: 15px;
+                    color: root.on_surface;
+                }
+                Text {
+                    text: item.category;
+                    font-size: 12px;
+                    color: item.kind == 0 ? root.primary_color :
+                        (item.kind == 1 ? root.tertiary_color : root.secondary_color);
+                }
+            }
+        }
+    }
+}
